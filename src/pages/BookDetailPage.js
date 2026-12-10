@@ -54,15 +54,29 @@ function BookDetailPage() {
                         </div>
 
                         <div className="book-detail-ctas">
-                            {book.isAvailable && book.url ? (
-                                <a
-                                    href={book.url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="btn btn-primary"
-                                >
-                                    Buy Now on Amazon
-                                </a>
+                            {book.isAvailable && (book.url || book.ingramUrl) ? (
+                                <>
+                                    {book.url && (
+                                        <a
+                                            href={book.url}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="btn btn-primary"
+                                        >
+                                            Buy Now on Amazon
+                                        </a>
+                                    )}
+                                    {book.ingramUrl && (
+                                        <a
+                                            href={book.ingramUrl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="btn btn-primary"
+                                        >
+                                            Buy Now on IngramSpark
+                                        </a>
+                                    )}
+                                </>
                             ) : (
                                 <span className="btn btn-disabled">Coming {book.year}</span>
                             )}

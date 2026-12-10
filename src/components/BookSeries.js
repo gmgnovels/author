@@ -49,7 +49,7 @@ function BookSeries() {
                                     className="buy-button"
                                     onClick={() => window.gtag?.('event', 'buy_click', { book_title: book.title })}
                                 >
-                                    Buy Now
+                                    Buy Now on Amazon
                                 </a>
                             ) : book.url ? (
                                 <a
