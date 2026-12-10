@@ -63,7 +63,17 @@ function HomePage() {
                                         rel="noopener noreferrer"
                                         className="btn btn-primary"
                                     >
-                                        Buy Now
+                                        Buy Now on Amazon
+                                    </a>
+                                )}
+                                {featuredBook.isAvailable && featuredBook.ingramUrl && (
+                                    <a
+                                        href={featuredBook.ingramUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="btn btn-primary"
+                                    >
+                                        Buy Now on IngramSpark
                                     </a>
                                 )}
                                 <Link to={`/books/${featuredBook.id}`} className="btn btn-outline">
