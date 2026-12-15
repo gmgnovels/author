@@ -388,7 +388,8 @@ export default function SubmitBookPage() {
 
                 {done && (
                     <div className="form-result success submit-done">
-                        Thank you! Your book has been submitted.
+                        Thank you! Your book has been submitted. I can't review every book, so I'll only reach out if
+                        I pick yours.
                     </div>
                 )}
 
