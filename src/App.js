@@ -203,7 +203,7 @@ function App() {
                     </div>
 
                     <div className="footer-copy">
-                        <p>&copy; 2025 {authorData.name}. All rights reserved.</p>
+                        <p>&copy; {new Date().getFullYear()} {authorData.name}. All rights reserved.</p>
                     </div>
 
                 </div>

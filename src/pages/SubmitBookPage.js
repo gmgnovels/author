@@ -236,6 +236,9 @@ export default function SubmitBookPage() {
         if (field('authorLink') && !isWebLink(field('authorLink'))) {
             found.authorLink ='Please enter a full link starting with https://, or leave this blank.';
         }
+        if (field('bookLink') && !isWebLink(field('bookLink'))) {
+            found.bookLink = 'Please enter a full link starting with https://, or leave this blank.';
+        }
         questionsData.questions.filter((q) => isShown(q, answers)).forEach((q) => {
             const value = answers[q.id];
             const empty = Array.isArray(value) ? value.length === 0 : !value;
@@ -268,13 +271,15 @@ export default function SubmitBookPage() {
         };
         if (field('penName')) extra['Pen name'] = field('penName');
         if (field('authorLink')) extra['Website or social media'] = field('authorLink');
+        if (field('socialHandles')) extra['Social handles for tagging'] = field('socialHandles');
+        if (field('bookLink')) extra['Book link'] = field('bookLink');
         questionsData.questions.filter((q) => isShown(q, answers)).forEach((q) => {
             const text = answerText(q, answers[q.id], others[q.id]);
             if (text) extra[q.label || q.text] = text;
         });
         extra['Blurb'] = field('blurb');
         if (field('notes')) extra['Other notes'] = field('notes');
-        extra['Rights confirmed'] = 'Yes';
+        extra['Rights and terms confirmed'] = 'Yes';
         extra['Questions version'] = String(questionsData.version);
 
         setSending(true);
@@ -340,7 +345,7 @@ export default function SubmitBookPage() {
             <div className="page-header">
                 <div className="page-header-inner">
                     <span className="section-kicker">For Authors</span>
-                    <h1 className="page-title">Submit Your Book for Review</h1>
+                    <h1 className="page-title">Submit Your Book for an Indie Book Spotlight</h1>
                 </div>
             </div>
 
@@ -362,34 +367,42 @@ export default function SubmitBookPage() {
                         </>
                     )}
 
-                    <h2>How reviews work</h2>
+                    <h2>How spotlights work</h2>
                     <ul>
                         <li>
-                            If I rate your book above 3.5 stars, I'll post my review on{' '}
+                            I only post about books I've read and genuinely recommend. Those spotlights go on my{' '}
                             {reviewSites.map((link, i) => (
                                 <span key={link.name}>
                                     {i > 0 && (i === reviewSites.length - 1 ? ' and ' : ', ')}
                                     <a href={link.url} target="_blank" rel="noopener noreferrer">{link.name}</a>
                                 </span>
                             ))}
-                            .
-                        </li>
-                        <li>If it comes in at 3.5 stars or below, I won't post a review.</li>
-                        <li>
-                            It may take me a really long time to get to your book, depending on how many
-                            submissions I have and how closely it matches my preferred tastes.
+                            {' '}pages, not on Amazon or other retail sites. I don't use star ratings.
                         </li>
                         <li>
-                            There's no guarantee I'll read your book, but its chances improve if it falls
-                            within my preferences or the blurb really sells it.
+                            If a book isn't the right match for me, I won't post a negative review. I just won't
+                            feature it.
+                        </li>
+                        <li>
+                            There's no guarantee I'll read your book, or read it by a certain date. Its chances
+                            improve if it falls within my preferences or the blurb really sells it.
+                        </li>
+                        <li>
+                            Please don't follow up to ask about your book's status. I write and publish on my own
+                            schedule, so I can't answer status questions. If I feature your book, I'll tag you
+                            when the post goes live.
+                        </li>
+                        <li>
+                            You don't owe me anything for a spotlight, and sending me a copy doesn't guarantee
+                            one.
                         </li>
                     </ul>
                 </div>
 
                 {done && (
                     <div className="form-result success submit-done">
-                        Thank you! Your book has been submitted. I can't review every book, so I'll only reach out if
-                        I pick yours.
+                        Thank you! Your book has been submitted. I can't read or feature every book, and I can't
+                        answer status questions. If I feature yours, I'll tag you when the post goes live.
                     </div>
                 )}
 
@@ -461,6 +474,26 @@ export default function SubmitBookPage() {
                                 <FieldError message={errors.authorLink} />
                             </div>
 
+                            <div className="form-row">
+                                <div className="form-group">
+                                    <label htmlFor="socialHandles">Social Media Handles (optional)</label>
+                                    <input
+                                        type="text"
+                                        id="socialHandles"
+                                        name="socialHandles"
+                                        maxLength={300}
+                                        placeholder="Instagram, Facebook or Bluesky"
+                                    />
+                                    <span className="submit-hint">So I can tag you if I feature your book.</span>
+                                </div>
+                                <div className={groupClass('bookLink')}>
+                                    <label htmlFor="bookLink">Link to Your Book (optional)</label>
+                                    <input type="url" id="bookLink" name="bookLink" maxLength={500} placeholder="https://" />
+                                    <span className="submit-hint">A retail or universal book link, if it's listed.</span>
+                                    <FieldError message={errors.bookLink} />
+                                </div>
+                            </div>
+
                             {questionsData.questions.filter((q) => isShown(q, answers)).map((q) => (
                                 <Question
                                     key={q.id}
@@ -483,7 +516,9 @@ export default function SubmitBookPage() {
                                     onChange={(e) => setBlurbLength(e.target.value.length)}
                                     required
                                 ></textarea>
-                                <span className="submit-hint">{blurbLength} / {BLURB_MAX}</span>
+                                <span className="submit-hint">
+                                    Include 3–5 tropes or reader hooks if you can. {blurbLength} / {BLURB_MAX}
+                                </span>
                                 <FieldError message={errors.blurb} />
                             </div>
 
@@ -497,8 +532,7 @@ export default function SubmitBookPage() {
                                     onChange={(e) => setNotesLength(e.target.value.length)}
                                 ></textarea>
                                 <span className="submit-hint">
-                                    For example: a release date or review deadline, content warnings, where you'd like
-                                    the review posted, or series context. {notesLength} / {NOTES_MAX}
+                                    For example: a release date, content warnings, or series context. {notesLength} / {NOTES_MAX}
                                 </span>
                             </div>
 
@@ -515,7 +549,9 @@ export default function SubmitBookPage() {
                                 <label className="submit-option submit-consent">
                                     <input type="checkbox" name="rights" required />
                                     <span>
-                                        I hold the rights to this book and give {authorData.name} permission to read it for review.
+                                        I hold the rights to this book and give {authorData.name} permission to read it for spotlight consideration.
+                                        I understand that submitting doesn't guarantee a read, a timeline or a post, and I won't
+                                        follow up for status updates.
                                     </span>
                                 </label>
                                 <FieldError message={errors.rights} />
@@ -528,7 +564,7 @@ export default function SubmitBookPage() {
 
                             <div>
                                 <button type="submit" className="btn btn-primary" disabled={sending}>
-                                    {sending ? 'Submitting...' : 'Submit Book'}
+                                    {sending ? 'Submitting...' : 'Submit for Spotlight'}
                                 </button>
                             </div>
                         </form>
