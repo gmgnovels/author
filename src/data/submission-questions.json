@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "questions": [
     {
       "id": "isscifi",
@@ -26,6 +26,23 @@
       ]
     },
     {
+      "id": "isspaceopera",
+      "label": "Space elements",
+      "text": "Which of these apply to your book?",
+      "type": "multiple",
+      "required": true,
+      "allowOther": false,
+      "noneAnswer": "None of these",
+      "answers": [
+        "Takes place in space",
+        "Takes place on another planet",
+        "Involves interstellar travel",
+        "Involves alien species",
+        "Involves first contact with aliens",
+        "None of these"
+      ]
+    },
+    {
       "id": "hasromance",
       "label": "Has Romance",
       "text": "Does your book include a romance element?",
@@ -38,6 +55,33 @@
       ]
     },
     {
+      "id": "couplemf",
+      "label": "Main couple is male/female",
+      "text": "Is the main romantic couple a man and a woman?",
+      "type": "single",
+      "required": true,
+      "allowOther": false,
+      "showIf": { "question": "hasromance", "answer": "Yes" },
+      "answers": [
+        "Yes",
+        "No"
+      ]
+    },
+    {
+      "id": "pov",
+      "label": "Point of view",
+      "text": "Whose point of view is the story told from?",
+      "type": "single",
+      "required": true,
+      "allowOther": true,
+      "showIf": { "question": "hasromance", "answer": "Yes" },
+      "answers": [
+        "Male lead",
+        "Female lead",
+        "Alternates between male and female leads"
+      ]
+    },
+    {
       "id": "audience",
       "label": "Audience",
       "text": "Who is the book written for?",
@@ -47,18 +91,6 @@
       "answers": [
         "Adult",
         "Young Adult"
-      ]
-    },
-    {
-      "id": "readmine",
-      "label": "Read Mine",
-      "text": "Have you read Sentinel's Dilemma or any other of my books?",
-      "type": "single",
-      "required": true,
-      "allowOther": false,
-      "answers": [
-        "Yes",
-        "No"
       ]
     }
   ]

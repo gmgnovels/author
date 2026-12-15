@@ -1279,6 +1279,10 @@ img {
   line-height: 1.8;
 }
 
+.submit-about p + p {
+  margin-top: 1.1em;
+}
+
 .submit-about ul {
   padding-left: 20px;
 }
@@ -1327,8 +1331,8 @@ img {
 }
 
 .submit-options {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 10px 26px;
 }
 
@@ -1342,7 +1346,9 @@ img {
 }
 
 .submit-option input {
-  margin-top: 4px;
+  width: 16px;
+  height: 16px;
+  margin-top: 4px; /* centers the box on the first line: (1.5em line - 16px) / 2 */
   accent-color: var(--accent);
   flex-shrink: 0;
 }

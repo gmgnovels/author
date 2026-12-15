@@ -10,17 +10,31 @@
   "table": "submissions",
   "maxFileSizeMb": 50,
 
-  "intro": "I enjoy reading and reviewing books by fellow authors. If you'd like me to consider yours, tell me a little about it and upload the EPUB below.",
+  "intro": [
+    "As an indie author, I know how hard it is to get the word out about your books. I also enjoy reading work by fellow authors, so I'm trying something new: reading indie books and posting reviews on my social media pages.",
+    "This is a trial run, so I'm accepting submissions for a limited time, depending on how well it works out. For now, my focus is space-based science fiction with a romance subplot, similar to my own novels. Feel free to [explore my books](/books) to get a sense of what I write.",
+    "If you'd like me to consider your book, tell me a little about it and upload the EPUB below."
+  ],
   "openTo": [
-    "Science fiction is my first choice: space opera, first contact, military, near-future",
-    "A romance B-story is a bonus. For romance, I prefer male/female pairings, especially in the male's point of view",
-    "Fantasy with strong worldbuilding",
+    "Top choice: science fiction romance set in space or on other worlds",
+    "Also welcome: space-based science fiction without a romance",
+    "Space opera, first contact and near-future settings",
+    "Military sci-fi that focuses on characters more than battles",
+    "A male/female main couple",
+    "Point of view: male preferred, alternating male/female is fine, female-only still considered",
     "Novels, published or not yet released"
   ],
   "notAFit": [
+    "Fantasy",
+    "Paranormal",
+    "Unfinished drafts",
     "Erotica or explicit content",
     "Horror",
-    "Poetry, picture books and non-fiction",
-    "Unfinished drafts"
+    "Poetry and picture books",
+    "Historical fiction",
+    "Westerns",
+    "Satire/humor",
+    "Religious fiction",
+    "Nonfiction"
   ]
 }
