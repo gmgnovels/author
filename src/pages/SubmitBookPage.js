@@ -1,7 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import authorData from '../data/author.json';
 import config from '../data/submissions.json';
 import questionsData from '../data/submission-questions.json';
+
+// Renders text from submissions.json, turning [label](/path) into a site link.
+function renderWithLinks(text) {
+    return text.split(/(\[[^\]]+\]\([^)]+\))/).map((part, i) => {
+        const match = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+        return match ? <Link key={i} to={match[2]}>{match[1]}</Link> : part;
+    });
+}
 
 // This page follows author-review-system/docs/submission-page-contract.md:
 // CAPTCHA -> anonymous sign-in -> upload the file -> insert one row -> sign out.
@@ -21,6 +30,7 @@ const captchaProvider = CAPTCHA_PROVIDERS[config.captchaProvider] || CAPTCHA_PRO
 const isConfigured = Boolean(config.supabaseUrl && config.supabasePublishableKey && config.captchaSiteKey);
 const maxFileBytes = config.maxFileSizeMb * 1024 * 1024;
 const BLURB_MAX = 2000; // the review system cuts longer values off
+const NOTES_MAX = 1000;
 const REVIEW_SITES = ['Facebook', 'Instagram', 'Bluesky'];
 
 const PUBLICATION_STATUSES = ['Published', 'Advance copy, release date set', 'Not yet published'];
@@ -81,7 +91,11 @@ function Question({ question, value, other, error, onChange, onOtherChange }) {
 
     const toggle = (answer) => {
         if (!multi) return onChange(answer);
-        onChange(isChecked(answer) ? selected.filter((a) => a !== answer) : [...selected, answer]);
+        if (isChecked(answer)) return onChange(selected.filter((a) => a !== answer));
+        // The "noneAnswer" box can't be ticked alongside any other: ticking either side clears the rest.
+        const none = question.noneAnswer;
+        if (answer === none) return onChange([answer]);
+        onChange([...selected.filter((a) => a !== none), answer]);
     };
 
     const answers = question.allowOther ? [...question.answers, 'Other'] : question.answers;
@@ -121,6 +135,15 @@ function Question({ question, value, other, error, onChange, onOtherChange }) {
     );
 }
 
+// A question with "showIf": { "question": "<id>", "answer": "<answer>" } appears only when that
+// earlier question has that answer picked. Hidden questions are neither checked nor sent.
+function isShown(question, answers) {
+    const rule = question.showIf;
+    if (!rule) return true;
+    const value = answers[rule.question];
+    return Array.isArray(value) ? value.includes(rule.answer) : value === rule.answer;
+}
+
 function answerText(question, value, other) {
     const list = (Array.isArray(value) ? value : [value]).filter(Boolean);
     return list
@@ -132,6 +155,7 @@ export default function SubmitBookPage() {
     const [answers, setAnswers] = useState({});
     const [others, setOthers] = useState({});
     const [blurbLength, setBlurbLength] = useState(0);
+    const [notesLength, setNotesLength] = useState(0);
     const [captchaToken, setCaptchaToken] = useState('');
     const [result, setResult] = useState('');
     const [errors, setErrors] = useState({});
@@ -212,7 +236,7 @@ export default function SubmitBookPage() {
         if (field('authorLink') && !isWebLink(field('authorLink'))) {
             found.authorLink ='Please enter a full link starting with https://, or leave this blank.';
         }
-        questionsData.questions.forEach((q) => {
+        questionsData.questions.filter((q) => isShown(q, answers)).forEach((q) => {
             const value = answers[q.id];
             const empty = Array.isArray(value) ? value.length === 0 : !value;
             if (q.required && empty) found[`question-${q.id}`] = 'Please choose an answer.';
@@ -244,11 +268,12 @@ export default function SubmitBookPage() {
         };
         if (field('penName')) extra['Pen name'] = field('penName');
         if (field('authorLink')) extra['Website or social media'] = field('authorLink');
-        questionsData.questions.forEach((q) => {
+        questionsData.questions.filter((q) => isShown(q, answers)).forEach((q) => {
             const text = answerText(q, answers[q.id], others[q.id]);
             if (text) extra[q.label || q.text] = text;
         });
         extra['Blurb'] = field('blurb');
+        if (field('notes')) extra['Other notes'] = field('notes');
         extra['Rights confirmed'] = 'Yes';
         extra['Questions version'] = String(questionsData.version);
 
@@ -321,7 +346,7 @@ export default function SubmitBookPage() {
 
             <div className="section-inner">
                 <div className="submit-about">
-                    <p>{config.intro}</p>
+                    {[].concat(config.intro).map((para) => <p key={para}>{renderWithLinks(para)}</p>)}
 
                     <h2>What I'm open to reading</h2>
                     <ul>
@@ -435,7 +460,7 @@ export default function SubmitBookPage() {
                                 <FieldError message={errors.authorLink} />
                             </div>
 
-                            {questionsData.questions.map((q) => (
+                            {questionsData.questions.filter((q) => isShown(q, answers)).map((q) => (
                                 <Question
                                     key={q.id}
                                     question={q}
@@ -459,6 +484,21 @@ export default function SubmitBookPage() {
                                 ></textarea>
                                 <span className="submit-hint">{blurbLength} / {BLURB_MAX}</span>
                                 <FieldError message={errors.blurb} />
+                            </div>
+
+                            <div className="form-group">
+                                <label htmlFor="notes">Anything else I should know? (optional)</label>
+                                <textarea
+                                    id="notes"
+                                    name="notes"
+                                    rows="4"
+                                    maxLength={NOTES_MAX}
+                                    onChange={(e) => setNotesLength(e.target.value.length)}
+                                ></textarea>
+                                <span className="submit-hint">
+                                    For example: a release date or review deadline, content warnings, where you'd like
+                                    the review posted, or series context. {notesLength} / {NOTES_MAX}
+                                </span>
                             </div>
 
                             <div className={groupClass('epub')}>
